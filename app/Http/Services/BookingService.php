@@ -13,7 +13,12 @@ use Illuminate\Support\Str;
 
 class BookingService
 {
-    public function createRequest(User $user, Restaurant $restaurant, string $date, array $items, ?string $comment): string {
+    public function createRequest(User $user, Restaurant $restaurant, string $date, array $items, ?string $comment): string
+    {
+        if (!$user->isAdmin() && $user->role !== 'client') {
+            throw new BookingException('Только клиенты могут оформлять заявки');
+        }
+
         if (empty($items)) {
             throw new BookingException('Нужно выбрать хотя бы один слот');
         }
@@ -143,7 +148,7 @@ class BookingService
                 'approved_by' => $actor->id,
             ]);
         });
-        
+
         $approved = Booking::forGroup($groupId)
             ->with(['restaurant', 'slot', 'table', 'user'])
             ->first();

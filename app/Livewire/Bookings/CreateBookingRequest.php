@@ -25,6 +25,11 @@ class CreateBookingRequest extends Component
 
     public function mount(Restaurant $restaurant, ?string $date = null): void
     {
+        $user = auth()->user();
+        if (!$user->isAdmin() && $user->role !== 'client') {
+            abort(403, 'Только клиенты могут оформлять заявки');
+        }
+
         $this->restaurant = $restaurant;
         $this->bookingDate = $date ?? now()->toDateString();
 

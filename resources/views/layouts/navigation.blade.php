@@ -12,15 +12,15 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     @auth
-                        <x-nav-link :href="route('restaurants.index')"
-                                    :active="request()->routeIs('restaurants.*') || request()->routeIs('tables.*')">
-                            {{ __('Рестораны') }}
+                        <x-nav-link :href="route('restaurants.index')" :active="request()->routeIs('restaurants.*') || request()->routeIs('tables.*')">
+                            {{ (auth()->user()->isOwner() || auth()->user()->isManager()) ? 'Мои рестораны' : 'Рестораны' }}
                         </x-nav-link>
 
-                        <x-nav-link :href="route('bookings.my')"
-                                    :active="request()->routeIs('bookings.my') || request()->routeIs('bookings.create')">
-                            {{ __('Мои заявки') }}
-                        </x-nav-link>
+                        @if(auth()->user()->isAdmin() || auth()->user()->role === 'client')
+                            <x-nav-link :href="route('bookings.my')" :active="request()->routeIs('bookings.my') || request()->routeIs('bookings.create')">
+                                {{ __('Мои заявки') }}
+                            </x-nav-link>
+                        @endif
 
                         @if(in_array(auth()->user()->role, ['admin','owner','manager']))
                             <x-nav-link :href="route('admin.booking-requests')"
@@ -91,15 +91,15 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @auth
-                <x-responsive-nav-link :href="route('restaurants.index')"
-                                       :active="request()->routeIs('restaurants.*') || request()->routeIs('tables.*')">
-                    {{ __('Рестораны') }}
+                <x-responsive-nav-link :href="route('restaurants.index')" :active="request()->routeIs('restaurants.*') || request()->routeIs('tables.*')">
+                    {{ (auth()->user()->isOwner() || auth()->user()->isManager()) ? 'Мои рестораны' : 'Рестораны' }}
                 </x-responsive-nav-link>
 
-                <x-responsive-nav-link :href="route('bookings.my')"
-                                       :active="request()->routeIs('bookings.my') || request()->routeIs('bookings.create')">
-                    {{ __('Мои заявки') }}
-                </x-responsive-nav-link>
+                @if(auth()->user()->isAdmin() || auth()->user()->role === 'client')
+                    <x-responsive-nav-link :href="route('bookings.my')" :active="request()->routeIs('bookings.my') || request()->routeIs('bookings.create')">
+                        {{ __('Мои заявки') }}
+                    </x-responsive-nav-link>
+                @endif
 
                 @if(auth()->user()->role === 'admin')
                     <x-responsive-nav-link :href="route('admin.booking-requests')"
