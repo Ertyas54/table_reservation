@@ -1758,6 +1758,13 @@ a:hover {
     align-items: center;
     gap: 12px;
     min-width: 0;
+    flex: 1;
+}
+
+.user-card__info {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
 }
 
 .user-card__avatar {

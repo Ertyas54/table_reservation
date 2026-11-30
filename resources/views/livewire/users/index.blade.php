@@ -53,7 +53,7 @@
                             <div class="user-card__avatar user-card__avatar--{{ $user->role }}">
                                 {{ mb_strtoupper(mb_substr($user->first_name, 0, 1) . mb_substr($user->last_name, 0, 1)) }}
                             </div>
-                            <div>
+                            <div class="user-card__info">
                                 <div class="user-card__name">{{ $user->first_name }} {{ $user->last_name }}</div>
                                 <div class="user-card__role">
                                     <span class="user-card__role-dot user-card__role-dot--{{ $user->role }}"></span>
