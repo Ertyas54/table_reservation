@@ -21,13 +21,16 @@ class TableList extends Component
 
     public function delete(int $tableId): void
     {
-        if (!auth()->user()->canManageRestaurant($this->restaurant)) {
+        $user = auth()->user();
+
+        if (!$user->isAdmin() && !$user->ownsRestaurant($this->restaurant)) {
             abort(403);
         }
         $table = RestaurantTable::where('restaurant_id', $this->restaurant->id)
             ->findOrFail($tableId);
 
         $hasActiveBookings = $table->bookings()
+            ->whereIn('status', ['pending', 'approved'])
             ->exists();
 
         if ($hasActiveBookings) {

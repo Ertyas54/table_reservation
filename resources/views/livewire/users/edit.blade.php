@@ -68,19 +68,16 @@
                             class="form-field__select @error('role') form-field__select--error @enderror"
                             @if($user->id === auth()->id()) disabled @endif>
                         <option value="client">Клиент</option>
-                        <option value="admin">Админ</option>
                         <option value="owner">Владелец ресторана</option>
-                        <option value="manager">Менеджер</option>
+                        <option value="admin">Админ</option>
                     </select>
                     @error('role') <div class="form-field__error">{{ $message }}</div> @enderror
                 </div>
             </div>
-            @if(in_array($role, ['owner', 'manager']))
+            @if($role === 'owner')
                 <div class="form-field">
                     <div class="form-field__label-row">
-                        <label class="form-field__label">
-                            {{ $role === 'owner' ? 'Владеет ресторанами' : 'Управляет ресторанами' }}
-                        </label>
+                        <label class="form-field__label">Владеет ресторанами</label>
                     </div>
 
                     @if($allRestaurants->isEmpty())

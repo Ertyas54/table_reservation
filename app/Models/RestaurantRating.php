@@ -22,7 +22,7 @@ class RestaurantRating extends Model
 
     public static function canUserRate(User $u, Restaurant $r): bool
     {
-        return !$u->ownsRestaurant($r);
+        return $u->isAdmin() || !$u->canManageRestaurant($r);
     }
 
     protected static function booted(): void

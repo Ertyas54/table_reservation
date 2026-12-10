@@ -3,7 +3,7 @@
 namespace App\Livewire\Bookings;
 
 use App\Http\Exceptions\BookingException;
-use App\Http\Services\BookingService;
+use App\Services\BookingService;
 use App\Models\Booking;
 use App\Models\Restaurant;
 use App\Models\RestaurantTable;
@@ -25,6 +25,11 @@ class CreateBookingRequest extends Component
 
     public function mount(Restaurant $restaurant, ?string $date = null): void
     {
+        $user = auth()->user();
+        if (!$user->isAdmin() && $user->role !== 'client') {
+            abort(403, 'Только клиенты могут оформлять заявки');
+        }
+
         $this->restaurant = $restaurant;
         $this->bookingDate = $date ?? now()->toDateString();
 

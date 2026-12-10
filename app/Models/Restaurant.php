@@ -48,4 +48,13 @@ class Restaurant extends Model
         return $this->belongsToMany(User::class)
             ->withPivot('role')->withTimestamps();
     }
+
+    public function halls(): array
+    {
+        return $this->tables()
+            ->distinct()
+            ->orderBy('location')
+            ->pluck('location')
+            ->toArray();
+    }
 }

@@ -11,15 +11,15 @@
             </div>
 
             <div class="page-header__actions">
-                @auth
+                @if(auth()->user()->isAdmin() || auth()->user()->role === 'client')
                     <a href="{{ route('bookings.create', ['restaurant' => $restaurant->id, 'date' => $bookingDate]) }}"
                        class="btn btn--primary">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                         Забронировать
                     </a>
-                @endauth
+                @endif
 
-                    @if(auth()->user()->canCreateTable($restaurant))
+                @if(auth()->user()->canCreateTable($restaurant))
                     <a href="{{ route('tables.create', $restaurant) }}" class="btn btn--ghost">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                         Добавить столик
@@ -52,11 +52,9 @@
             <div class="flash flash--error">{{ session('error') }}</div>
         @endif
 
-        {{-- Компактная сетка карточек --}}
         <div class="tables-grid">
             @forelse ($tables as $table)
                 <div class="table-card table-card--compact" wire:key="table-{{ $table->id }}">
-                    {{-- Шапка: номер + зона + статус + действия --}}
                     <div class="table-card__head">
                         <div class="table-card__head-left">
                             <div class="table-card__number">{{ $table->table_number }}</div>
@@ -68,27 +66,26 @@
 
                         <div class="table-card__head-right">
                             @if ($table->is_active)
-                                <span class="badge badge--active badge--sm">
-                                    <span class="badge__dot"></span>
-                                </span>
+                                <span class="badge badge--active badge--sm"><span class="badge__dot"></span></span>
                             @else
-                                <span class="badge badge--inactive badge--sm">
-                                    <span class="badge__dot"></span>
-                                </span>
+                                <span class="badge badge--inactive badge--sm"><span class="badge__dot"></span></span>
                             @endif
 
-                                @if(auth()->user()->canManageRestaurant($restaurant))
-                                <div class="table-card__actions">
-                                    <a href="{{ route('tables.edit', [$restaurant, $table]) }}" class="icon-btn icon-btn--sm" title="Редактировать">
-                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                                    </a>
-                                    <button wire:click="delete({{ $table->id }})"
-                                            wire:confirm="Удалить столик?"
-                                            class="icon-btn icon-btn--sm icon-btn--danger"
-                                            title="Удалить">
-                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                                    </button>
-                                </div>
+                            @if(auth()->user()->canManageRestaurant($restaurant))
+                                <a href="{{ route('tables.edit', [$restaurant, $table]) }}"
+                                   class="icon-btn icon-btn--sm"
+                                   title="Редактировать">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </a>
+                            @endif
+
+                            @if(auth()->user()->isAdmin() || auth()->user()->ownsRestaurant($restaurant))
+                                <button wire:click="delete({{ $table->id }})"
+                                        wire:confirm="Удалить столик?"
+                                        class="icon-btn icon-btn--sm icon-btn--danger"
+                                        title="Удалить">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                </button>
                             @endif
                         </div>
                     </div>

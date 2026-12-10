@@ -34,6 +34,7 @@ class Edit extends Component
         $this->phone = $user->phone ?? '';
         $this->role = $user->role;
         $this->selectedRestaurantIds = $user->managedRestaurants()
+            ->wherePivot('role', 'owner')
             ->pluck('restaurants.id')
             ->toArray();
     }
@@ -51,7 +52,7 @@ class Edit extends Component
             ],
             'phone'      => 'nullable|string|max:20',
             'password'   => 'nullable|string|min:6',
-            'role' => 'required|in:admin,owner,manager,client',
+            'role'       => 'required|in:admin,owner,client',
             'selectedRestaurantIds'   => 'array',
             'selectedRestaurantIds.*' => 'integer|exists:restaurants,id',
         ];
@@ -66,8 +67,7 @@ class Edit extends Component
             return;
         }
 
-        if (in_array($data['role'], ['owner', 'manager'])
-            && empty($this->selectedRestaurantIds)) {
+        if ($data['role'] === 'owner' && empty($this->selectedRestaurantIds)) {
             $this->addError('selectedRestaurantIds', 'Выберите хотя бы один ресторан');
             return;
         }
@@ -84,13 +84,12 @@ class Edit extends Component
         $this->user->update($data);
 
         DB::table('restaurant_user')->where('user_id', $this->user->id)->delete();
-        if (in_array($data['role'], ['owner', 'manager'])) {
-            $pivotRole = $data['role'];
+        if ($data['role'] === 'owner') {
             foreach ($restaurantIds as $rid) {
                 DB::table('restaurant_user')->insert([
                     'restaurant_id' => $rid,
                     'user_id'       => $this->user->id,
-                    'role'          => $pivotRole,
+                    'role'          => 'owner',
                     'created_at'    => now(),
                     'updated_at'    => now(),
                 ]);
@@ -110,7 +109,7 @@ class Edit extends Component
 
     public function updatedRole(): void
     {
-        if (!in_array($this->role, ['owner', 'manager'])) {
+        if ($this->role !== 'owner') {
             $this->selectedRestaurantIds = [];
         }
     }

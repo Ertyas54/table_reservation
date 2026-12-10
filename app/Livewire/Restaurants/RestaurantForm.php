@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Restaurants;
 
-use App\Http\Services\TimeSlotGenerator;
+use App\Services\TimeSlotGenerator;
 use App\Models\Restaurant;
 use Illuminate\Validation\Rule;
 use Livewire\Component;

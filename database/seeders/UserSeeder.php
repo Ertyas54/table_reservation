@@ -30,6 +30,12 @@ class UserSeeder extends Seeder
             'password' => bcrypt('password'), 'role' => 'manager',
         ]);
 
+        User::create([
+            'first_name' => 'Григорий', 'last_name' => 'Официантов',
+            'email' => 'waiter@example.com', 'phone' => '+79000000012',
+            'password' => bcrypt('password'), 'role' => 'waiter',
+        ]);
+
         $clients = [
             ['Пётр',  'Петров',   'petr@example.com',  '+79000000002'],
             ['Анна',  'Сидорова', 'anna@example.com',  '+79000000003'],

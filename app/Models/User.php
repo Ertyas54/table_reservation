@@ -61,4 +61,35 @@ class User extends Authenticatable
     {
         return $this->isAdmin() || $this->ownsRestaurant($r);
     }
+
+    public function isWaiter(): bool { return $this->role === 'waiter'; }
+
+    public function waiterHalls()
+    {
+        return $this->hasMany(WaiterHall::class);
+    }
+
+    public function hallsIn(Restaurant $r): array
+    {
+        return $this->waiterHalls()
+            ->where('restaurant_id', $r->id)
+            ->pluck('hall')
+            ->toArray();
+    }
+
+    public function waiterRestaurants()
+    {
+        return Restaurant::whereIn(
+            'id',
+            $this->waiterHalls()->pluck('restaurant_id')->unique()
+        )->get();
+    }
+
+    public function coversHall(int $restaurantId, string $hall): bool
+    {
+        return $this->waiterHalls()
+            ->where('restaurant_id', $restaurantId)
+            ->where('hall', $hall)
+            ->exists();
+    }
 }

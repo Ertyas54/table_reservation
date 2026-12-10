@@ -52,22 +52,31 @@ class RestaurantList extends Component
 
     public function render()
     {
-        $restaurants = Restaurant::orderBy('name')->get();
         $user = auth()->user();
+        $query = Restaurant::query();
+
+        if ($user->isOwner() || $user->isManager()) {
+            $restaurantIds = $user->managedRestaurants()->pluck('restaurants.id');
+            $query->whereIn('id', $restaurantIds);
+        }
+
+        $restaurants = $query->orderBy('name')->get();
 
         $userRatings = RestaurantRating::where('user_id', $user->id)
             ->pluck('rating', 'restaurant_id')
             ->toArray();
 
-        $ownedRestaurantIds = $user->managedRestaurants()
-            ->wherePivot('role', 'owner')
-            ->pluck('restaurants.id')
-            ->toArray();
+        $nonRateableRestaurantIds = $user->isAdmin()
+            ? []
+            : $user->managedRestaurants()->pluck('restaurants.id')->toArray();
+
+        $canBook = $user->isAdmin() || $user->role === 'client';
 
         return view('livewire.restaurants.restaurant-list', [
             'restaurants'        => $restaurants,
             'userRatings'        => $userRatings,
-            'ownedRestaurantIds' => $ownedRestaurantIds,
+            'nonRateableRestaurantIds' => $nonRateableRestaurantIds,
+            'canBook'            => $canBook,
         ]);
     }
 }

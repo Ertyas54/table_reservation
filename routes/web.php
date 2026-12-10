@@ -12,6 +12,7 @@ use App\Livewire\Tables\TableList;
 use App\Livewire\Users\Edit as UserEdit;
 use App\Livewire\Users\Index as UserIndex;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\WaiterRequests;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,8 +30,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/restaurants', RestaurantList::class)->name('restaurants.index');
     Route::get('/restaurants/{restaurant}/tables', TableList::class)->name('tables.index');
 
-    Route::get('/restaurants/{restaurant}/bookings/create', CreateBookingRequest::class)->name('bookings.create');
-    Route::get('/bookings/my', BookingRequests::class)->name('bookings.my');
+    Route::middleware(['role:client,admin'])->group(function () {
+        Route::get('/restaurants/{restaurant}/bookings/create', CreateBookingRequest::class)
+            ->name('bookings.create');
+        Route::get('/bookings/my', BookingRequests::class)->name('bookings.my');
+    });
 
     Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::get('/restaurants/create', RestaurantForm::class)->name('restaurants.create');
@@ -51,6 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['auth', 'role:admin,owner'])->group(function () {
         Route::get('/restaurants/{restaurant}/managers', ManageManagers::class)
             ->name('restaurants.managers');
+    });
+
+    Route::middleware(['role:waiter'])->group(function () {
+        Route::get('/waiter/requests', WaiterRequests::class)->name('waiter.requests');
     });
 });
 
