@@ -12,6 +12,7 @@ use App\Livewire\Tables\TableList;
 use App\Livewire\Users\Edit as UserEdit;
 use App\Livewire\Users\Index as UserIndex;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\WaiterRequests;
 
 Route::get('/', function () {
     return view('welcome');
@@ -54,6 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['auth', 'role:admin,owner'])->group(function () {
         Route::get('/restaurants/{restaurant}/managers', ManageManagers::class)
             ->name('restaurants.managers');
+    });
+
+    Route::middleware(['role:waiter'])->group(function () {
+        Route::get('/waiter/requests', WaiterRequests::class)->name('waiter.requests');
     });
 });
 

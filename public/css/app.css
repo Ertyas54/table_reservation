@@ -2697,6 +2697,60 @@ ul.pagination li.disabled span {
     display: none !important;
 }
 
+.staff-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 0 var(--gutter) 32px;
+}
+
+@media (max-width: 900px) {
+    .staff-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.staff-column .form-card {
+    margin: 0;
+    max-width: none;
+}
+
+.manager-row__avatar--waiter {
+    background: var(--brass-soft);
+    color: var(--brass-deep);
+}
+
+.request-card--served {
+    opacity: 0.55;
+    filter: grayscale(0.35);
+    pointer-events: none;
+}
+
+.request-card--served .request-card__title {
+    color: var(--ink-2);
+}
+
+.request-card--served .request-card__footer-note::before {
+    background: var(--ink-3);
+}
+
+.user-card__avatar--waiter {
+    background: var(--emerald-soft);
+    color: var(--emerald-ink);
+    border: 1px solid var(--emerald-border);
+}
+
+.user-card__role-dot--waiter {
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald-border);
+}
+
+.user-role-badge--waiter {
+    background: var(--emerald-soft);
+    color: var(--emerald-ink);
+    border: 1px solid var(--emerald-border);
+}
+
 /* === 22. Доступность и мелочи === */
 @media (prefers-reduced-motion: reduce) {
     *,

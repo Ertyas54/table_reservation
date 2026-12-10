@@ -29,6 +29,7 @@
             <option value="client">Клиенты</option>
             <option value="owner">Владельцы</option>
             <option value="manager">Менеджеры</option>
+            <option value="waiter">Официант</option>
         </select>
 
         <span class="filters__count">Показано: <b>{{ $users->count() }}</b> из {{ $total }}</span>
@@ -57,7 +58,7 @@
                                 <div class="user-card__name">{{ $user->first_name }} {{ $user->last_name }}</div>
                                 <div class="user-card__role">
                                     <span class="user-card__role-dot user-card__role-dot--{{ $user->role }}"></span>
-                                    {{ ['admin' => 'Администратор', 'owner' => 'Владелец', 'manager' => 'Менеджер', 'client' => 'Клиент'][$user->role] ?? $user->role }}
+                                    {{ ['admin' => 'Администратор', 'owner' => 'Владелец', 'manager' => 'Менеджер', 'waiter' => 'Официант', 'client' => 'Клиент'][$user->role] ?? $user->role }}
                                 </div>
                             </div>
                         </div>

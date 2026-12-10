@@ -25,8 +25,13 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
+
+        $user = auth()->user();
+
+        if ($user->isWaiter()) {
+            return redirect()->intended(route('waiter.requests', absolute: false));
+        }
 
         return redirect()->intended(route('restaurants.index', absolute: false));
     }

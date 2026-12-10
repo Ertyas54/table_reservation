@@ -15,6 +15,9 @@ class ManageManagers extends Component
     public ?string $flashMessage = null;
     public ?string $flashError = null;
 
+    public string $waiterEmail = '';
+    public string $waiterHall = '';
+
     public function mount(Restaurant $restaurant): void
     {
         $user = auth()->user();
@@ -78,7 +81,6 @@ class ManageManagers extends Component
         }
 
         DB::transaction(function () use ($candidate) {
-            // если был клиентом — повышаем до менеджера
             if ($candidate->role === 'client') {
                 $candidate->update(['role' => 'manager']);
             }
@@ -94,6 +96,90 @@ class ManageManagers extends Component
 
         $this->flashMessage = 'Пользователь ' . $candidate->first_name . ' ' . $candidate->last_name . ' назначен менеджером';
         $this->email = '';
+    }
+
+    public function addWaiter(): void
+    {
+        $this->ensureCanManage();
+        $this->flashMessage = null;
+        $this->flashError = null;
+
+        $this->validate([
+            'waiterEmail' => 'required|email',
+            'waiterHall'  => 'required|string|max:50',
+        ], [
+            'waiterEmail.required' => 'Введите email',
+            'waiterEmail.email'    => 'Некорректный email',
+            'waiterHall.required'  => 'Выберите зал',
+        ]);
+
+        $email = mb_strtolower(trim($this->waiterEmail));
+        $candidate = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if (!$candidate) {
+            $this->flashError = 'Пользователь с такой почтой не зарегистрирован';
+            return;
+        }
+
+        if ($candidate->id === auth()->id()) {
+            $this->flashError = 'Нельзя назначить себя официантом';
+            return;
+        }
+
+        if ($candidate->isAdmin() || $candidate->isOwner()) {
+            $this->flashError = 'Нельзя назначить официантом этого пользователя';
+            return;
+        }
+
+        $already = DB::table('waiter_halls')
+            ->where('user_id', $candidate->id)
+            ->where('restaurant_id', $this->restaurant->id)
+            ->where('hall', $this->waiterHall)
+            ->exists();
+
+        if ($already) {
+            $this->flashError = 'Этот пользователь уже работает в этом зале';
+            return;
+        }
+
+        DB::transaction(function () use ($candidate) {
+            if ($candidate->role === 'client') {
+                $candidate->update(['role' => 'waiter']);
+            }
+
+            DB::table('waiter_halls')->insert([
+                'user_id'       => $candidate->id,
+                'restaurant_id' => $this->restaurant->id,
+                'hall'          => $this->waiterHall,
+                'created_at'    => now(),
+                'updated_at'    => now(),
+            ]);
+        });
+
+        $this->flashMessage = 'Официант назначен в зал «' . $this->waiterHall . '»';
+        $this->waiterEmail = '';
+        $this->waiterHall = '';
+    }
+
+    public function removeWaiter(int $userId, string $hall): void
+    {
+        $this->ensureCanManage();
+        $this->flashMessage = null;
+        $this->flashError = null;
+
+        DB::table('waiter_halls')
+            ->where('user_id', $userId)
+            ->where('restaurant_id', $this->restaurant->id)
+            ->where('hall', $hall)
+            ->delete();
+
+        $remaining = DB::table('waiter_halls')->where('user_id', $userId)->count();
+        if ($remaining === 0) {
+            User::where('id', $userId)->where('role', 'waiter')
+                ->update(['role' => 'client']);
+        }
+
+        $this->flashMessage = 'Официант снят с зала';
     }
 
     public function remove(int $userId): void
@@ -130,12 +216,25 @@ class ManageManagers extends Component
             ->pluck('user_id');
 
         $managers = User::whereIn('id', $managerIds)
-            ->orderBy('last_name')
-            ->orderBy('first_name')
+            ->orderBy('last_name')->orderBy('first_name')->get();
+
+        $waiterRows = DB::table('waiter_halls')
+            ->where('restaurant_id', $this->restaurant->id)
+            ->orderBy('hall')
             ->get();
 
+        $waiterIds = $waiterRows->pluck('user_id')->unique();
+        $waiterUsers = User::whereIn('id', $waiterIds)->orderBy('last_name')->get()->keyBy('id');
+
+        $waiters = $waiterRows->map(fn($row) => [
+            'user' => $waiterUsers[$row->user_id] ?? null,
+            'hall' => $row->hall,
+        ])->filter(fn($x) => $x['user'] !== null);
+
         return view('livewire.restaurants.manage-managers', [
-            'managers' => $managers,
+            'managers'     => $managers,
+            'waiters'      => $waiters,
+            'halls'        => $this->restaurant->halls(),
         ]);
     }
 }

@@ -19,12 +19,15 @@ class Booking extends Model
         'comment',
         'admin_comment',
         'approved_at',
+        'served_at',
+        'served_by',
         'approved_by',
     ];
 
     protected $casts = [
         'booking_date' => 'date',
         'approved_at'  => 'datetime',
+        'served_at' => 'datetime',
         'total_price'  => 'decimal:2',
     ];
 
@@ -100,5 +103,15 @@ class Booking extends Model
     public function isCancelled(): bool
     {
         return $this->status === 'cancelled';
+    }
+
+    public function servedBy()
+    {
+        return $this->belongsTo(User::class, 'served_by');
+    }
+
+    public function isServed(): bool
+    {
+        return $this->served_at !== null;
     }
 }

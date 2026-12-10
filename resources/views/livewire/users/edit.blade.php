@@ -78,11 +78,6 @@
                 <div class="form-field">
                     <div class="form-field__label-row">
                         <label class="form-field__label">Владеет ресторанами</label>
-                        <span class="info-tip">i
-                <span class="info-tip__bubble">
-                    Владелец может управлять столиками, слотами и назначать менеджеров в этих ресторанах
-                </span>
-            </span>
                     </div>
 
                     @if($allRestaurants->isEmpty())
