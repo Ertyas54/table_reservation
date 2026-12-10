@@ -3,7 +3,7 @@
 namespace App\Livewire\Bookings;
 
 use App\Http\Exceptions\BookingException;
-use App\Http\Services\BookingService;
+use App\Services\BookingService;
 use App\Models\Booking;
 use App\Models\Restaurant;
 use App\Models\RestaurantTable;
