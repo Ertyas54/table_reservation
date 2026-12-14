@@ -204,7 +204,7 @@
                             @endif
 
                             @if(auth()->user()->isAdmin() || auth()->user()->ownsRestaurant($restaurant))
-                                <a href="{{ route('restaurants.managers', $restaurant) }}"
+                                <a href="{{ route('restaurants.staff', $restaurant) }}"
                                    class="icon-btn"
                                    title="Управление сотрудниками">
                                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

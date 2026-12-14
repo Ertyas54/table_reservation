@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class ManageManagers extends Component
+class ManageStaff extends Component
 {
     public Restaurant $restaurant;
 
@@ -231,7 +231,7 @@ class ManageManagers extends Component
             'hall' => $row->hall,
         ])->filter(fn($x) => $x['user'] !== null);
 
-        return view('livewire.restaurants.manage-managers', [
+        return view('livewire.restaurants.manage-staff', [
             'managers'     => $managers,
             'waiters'      => $waiters,
             'halls'        => $this->restaurant->halls(),

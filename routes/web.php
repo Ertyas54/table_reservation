@@ -6,7 +6,7 @@ use App\Livewire\Bookings\BookingRequests;
 use App\Livewire\Bookings\CreateBookingRequest;
 use App\Livewire\Restaurants\RestaurantForm;
 use App\Livewire\Restaurants\RestaurantList;
-use App\Livewire\Restaurants\ManageManagers;
+use App\Livewire\Restaurants\ManageStaff;
 use App\Livewire\Tables\TableForm;
 use App\Livewire\Tables\TableList;
 use App\Livewire\Users\Edit as UserEdit;
@@ -53,8 +53,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware(['auth', 'role:admin,owner'])->group(function () {
-        Route::get('/restaurants/{restaurant}/managers', ManageManagers::class)
-            ->name('restaurants.managers');
+        Route::get('/restaurants/{restaurant}/staff', ManageStaff::class)
+            ->name('restaurants.staff');
     });
 
     Route::middleware(['role:waiter'])->group(function () {
